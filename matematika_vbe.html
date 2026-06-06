@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="VBE Matematika">
+<meta name="theme-color" content="#C8578A">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>VBE Matematika — I dalis</title>
+<style>
+:root{
+  /* ── Feminine palette ── */
+  --rose:    #C8578A;
+  --rose2:   #E892B8;
+  --rose-s:  #FDE8F2;
+  --lav:     #9880C0;
+  --lav2:    #C4B8E8;
+  --lav-s:   #F0EAFC;
+  --mint:    #5BAB8A;
+  --peach:   #E8906A;
+  --peach-s: #FDEDE3;
+
+  /* ── Backgrounds ── */
+  --bg:      #FBF3F8;
+  --card:    #FFFFFF;
+  --nav-bg:  rgba(253,244,250,.94);
+  --tab-bg:  rgba(255,252,255,.96);
+
+  /* ── Text ── */
+  --text:    #2D1535;
+  --text2:   #9B7AA6;
+  --sep:     rgba(200,87,138,.10);
+
+  /* ── Status ── */
+  --ok:      #5BAB8A;
+  --lrn-c:   #E8906A;
+  --unk-c:   #B89AAA;
+
+  /* ── Grays (pinkish) ── */
+  --g3:      #D8C0CC;
+  --g5:      #F0E4EC;
+  --g6:      #F8F1F6;
+
+  --nav-h:120px;--tab-h:84px;
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,sans-serif;
+  background:var(--bg);color:var(--text);}
+#app{height:100%;max-width:430px;margin:0 auto;position:relative;
+  background:linear-gradient(180deg,#FBF0F8 0%,#F6F0FC 100%);}
+
+/* ── NAV ── */
+.nav{position:fixed;top:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;z-index:200;
+  background:var(--nav-bg);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--sep);
+  padding: calc(44px + env(safe-area-inset-top, 6px)) 20px 12px;}
+.nav-title{font-size:29px;font-weight:700;letter-spacing:-.5px;line-height:1;
+  background:linear-gradient(135deg,var(--rose),var(--lav));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.nav-sub{font-size:13px;color:var(--text2);margin-top:3px;}
+
+/* ── TABS ── */
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;z-index:200;
+  background:var(--tab-bg);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
+  border-top:1px solid var(--sep);
+  display:flex;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;
+  gap:3px;cursor:pointer;padding:4px 0;}
+.tab:active{opacity:.5;}
+.tab-ico{font-size:20px;line-height:1;}
+.tab-lbl{font-size:9.5px;font-weight:500;color:var(--text2);}
+.tab.on .tab-lbl{color:var(--rose);}
+
+/* ── PANES ── */
+.pane{display:none;position:fixed;top:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;bottom:var(--tab-h);
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(180deg,#FBF0F8 0%,#F6F0FC 100%);}
+.pane.on{display:block;}
+.inner{padding:16px 16px 28px;}
+.spacer{height:var(--nav-h);}
+
+/* ── SEARCH ── */
+.search-wrap{position:relative;margin-bottom:12px;}
+.search-ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);
+  font-size:14px;color:var(--text2);pointer-events:none;}
+.search-in{width:100%;height:36px;background:rgba(200,87,138,.07);
+  border:1px solid rgba(200,87,138,.12);border-radius:12px;
+  padding:0 12px 0 34px;font-size:15px;color:var(--text);font-family:inherit;outline:none;}
+.search-in::placeholder{color:var(--text2);}
+.search-in:focus{border-color:rgba(200,87,138,.3);}
+
+/* ── CHIPS ── */
+.chips{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{flex-shrink:0;padding:6px 14px;border-radius:20px;font-size:13.5px;
+  font-weight:500;border:1.5px solid transparent;cursor:pointer;
+  background:rgba(200,87,138,.07);color:var(--text2);
+  transition:all .2s;font-family:inherit;}
+.chip.on{background:var(--rose);color:#fff;border-color:transparent;}
+
+/* ── EXAM BADGE ── */
+.exam-badge{background:linear-gradient(135deg,rgba(200,87,138,.10),rgba(152,128,192,.10));
+  border:1px solid rgba(200,87,138,.18);border-radius:14px;
+  padding:10px 14px;margin-bottom:14px;font-size:13px;color:var(--rose);
+  font-weight:500;line-height:1.5;}
+
+/* ── CATEGORY ── */
+.cat-section{margin-bottom:8px;}
+.cat-hdr{display:flex;align-items:center;gap:8px;padding:8px 4px;cursor:pointer;user-select:none;}
+.cat-ico-box{width:36px;height:36px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  box-shadow:0 2px 6px rgba(200,87,138,.10);}
+.cat-name{flex:1;font-size:17px;font-weight:600;}
+.cat-cnt{font-size:13px;color:var(--text2);font-weight:500;}
+.cat-arrow{color:var(--g3);font-size:12px;transition:transform .2s;}
+.cat-section.closed .cat-arrow{transform:rotate(-90deg);}
+.cat-list{background:var(--card);border-radius:16px;overflow:hidden;
+  box-shadow:0 2px 14px rgba(200,87,138,.07),0 0 0 1px var(--sep);}
+.cat-section.closed .cat-list{display:none;}
+
+/* ── TOPIC ROW ── */
+.t-row{border-bottom:1px solid var(--g5);}
+.t-row:last-child{border-bottom:none;}
+.t-main{display:flex;align-items:center;padding:12px 16px;gap:12px;cursor:pointer;transition:background .1s;}
+.t-main:active{background:var(--g6);}
+.t-name{flex:1;font-size:15px;line-height:1.35;}
+.custom-dot{display:inline-block;width:6px;height:6px;border-radius:50%;
+  background:var(--lav);margin-left:6px;vertical-align:middle;flex-shrink:0;}
+
+.status-btn{flex-shrink:0;width:33px;height:33px;border-radius:50%;border:none;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:15px;transition:transform .15s;font-family:inherit;}
+.status-btn:active{transform:scale(.85);}
+.s-unk{background:rgba(184,154,170,.12);color:var(--unk-c);}
+.s-lrn{background:var(--peach-s);color:var(--peach);}
+.s-ok{background:rgba(91,171,138,.12);color:var(--ok);}
+
+.t-notes{display:none;padding:0 16px 14px;}
+.t-row.open .t-notes{display:block;}
+.t-row.open .t-main{padding-bottom:6px;}
+.notes-ta{width:100%;min-height:70px;background:var(--g6);border:1px solid var(--g5);
+  border-radius:12px;padding:10px 12px;font-size:14px;color:var(--text);
+  font-family:inherit;resize:none;outline:none;line-height:1.45;}
+.notes-ta:focus{border-color:rgba(200,87,138,.25);}
+.notes-ta::placeholder{color:var(--text2);}
+.del-topic-btn{margin-top:8px;background:rgba(200,87,138,.08);border:none;
+  border-radius:10px;padding:8px 14px;font-size:13px;color:var(--rose);
+  font-family:inherit;cursor:pointer;font-weight:500;width:100%;text-align:center;}
+.del-topic-btn:active{opacity:.6;}
+
+/* ── ADD TOPIC ROW ── */
+.add-topic-row{padding:10px 16px;border-top:1px dashed var(--g5);}
+.add-topic-btn{display:flex;align-items:center;gap:8px;font-size:14px;
+  color:var(--rose);font-weight:500;cursor:pointer;padding:2px 0;}
+.add-topic-btn:active{opacity:.6;}
+.add-topic-input{display:none;flex-direction:row;gap:8px;align-items:center;margin-top:4px;}
+.add-topic-input.vis{display:flex;}
+.add-in{flex:1;height:34px;background:var(--g6);border:1.5px solid rgba(200,87,138,.25);
+  border-radius:10px;padding:0 10px;font-size:14px;color:var(--text);
+  font-family:inherit;outline:none;}
+.add-in:focus{border-color:var(--rose);}
+.add-ok{background:var(--rose);color:#fff;border:none;border-radius:10px;
+  width:34px;height:34px;font-size:16px;cursor:pointer;flex-shrink:0;}
+.add-cancel{background:var(--g5);color:var(--text2);border:none;border-radius:10px;
+  width:34px;height:34px;font-size:16px;cursor:pointer;flex-shrink:0;}
+
+/* ── FREE TEXT STATUS ── */
+.free-status-wrap{margin-top:8px;}
+.free-status-lbl{font-size:11px;font-weight:600;text-transform:uppercase;
+  letter-spacing:.5px;color:var(--text2);margin-bottom:6px;}
+.free-status-in{width:100%;background:var(--g6);border:1px solid var(--g5);
+  border-radius:12px;padding:9px 12px;font-size:14px;color:var(--text);
+  font-family:inherit;outline:none;line-height:1.4;resize:none;min-height:54px;}
+.free-status-in:focus{border-color:rgba(200,87,138,.25);}
+.free-status-in::placeholder{color:var(--text2);}
+
+/* ── SUPRASK TAB ── */
+.exp-cat{margin-bottom:8px;}
+.exp-cat-hdr{display:flex;align-items:center;gap:8px;padding:8px 4px;cursor:pointer;user-select:none;}
+.exp-cat-ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;font-size:18px;box-shadow:0 2px 6px rgba(200,87,138,.10);}
+.exp-cat-name{flex:1;font-size:17px;font-weight:600;}
+.exp-cat-arrow{color:var(--g3);font-size:12px;transition:transform .2s;}
+.exp-cat.closed .exp-cat-arrow{transform:rotate(-90deg);}
+.exp-cat.closed .exp-items{display:none;}
+.exp-items{display:flex;flex-direction:column;gap:8px;margin-bottom:4px;}
+.exp-card{background:var(--card);border-radius:16px;overflow:hidden;cursor:pointer;
+  box-shadow:0 2px 14px rgba(200,87,138,.07),0 0 0 1px var(--sep);}
+.exp-card-hdr{display:flex;align-items:center;padding:13px 16px;gap:12px;}
+.exp-ico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;
+  justify-content:center;font-size:12.5px;font-weight:800;
+  font-family:'Courier New',monospace;flex-shrink:0;color:#fff;letter-spacing:-.5px;}
+.exp-title{flex:1;font-size:15px;font-weight:600;}
+.exp-arrow{color:var(--g3);font-size:12px;transition:transform .2s;}
+.exp-card.open .exp-arrow{transform:rotate(180deg);}
+.exp-body{display:none;padding:0 16px 16px;border-top:1px solid var(--g5);}
+.exp-card.open .exp-body{display:block;}
+.exp-lbl{font-size:10.5px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.5px;color:var(--text2);margin:12px 0 5px;}
+.exp-text{font-size:15px;line-height:1.55;}
+.exp-box{background:var(--g6);border-radius:10px;padding:11px 13px;
+  font-family:'Courier New','Menlo',monospace;font-size:13px;
+  line-height:1.85;color:var(--text);white-space:pre-line;margin-top:6px;
+  border:1px solid var(--g5);}
+.exp-warn{background:rgba(200,87,138,.06);border:1px solid rgba(200,87,138,.15);
+  border-radius:10px;padding:11px 13px;margin-top:10px;
+  font-size:14px;line-height:1.5;color:var(--rose);white-space:pre-line;}
+
+/* ── FORMULĖS TAB ── */
+.f-cat{margin-bottom:8px;}
+.f-cat-hdr{display:flex;align-items:center;gap:10px;padding:12px 4px 8px;}
+.f-cat-ico{font-size:22px;}
+.f-cat-name{font-size:20px;font-weight:700;}
+.f-cards{display:flex;flex-direction:column;gap:8px;}
+.f-card{background:var(--card);border-radius:16px;overflow:hidden;cursor:pointer;
+  box-shadow:0 2px 14px rgba(200,87,138,.07),0 0 0 1px var(--sep);}
+.f-card-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;}
+.f-card-name{font-size:15px;font-weight:600;flex:1;padding-right:8px;}
+.f-chev{color:var(--g3);font-size:12px;transition:transform .2s;flex-shrink:0;}
+.f-card.open .f-chev{transform:rotate(180deg);}
+.f-card-body{display:none;padding:0 16px 14px;border-top:1px solid var(--g5);}
+.f-card.open .f-card-body{display:block;}
+.f-box{background:var(--g6);border:1px solid var(--g5);border-radius:10px;padding:12px 14px;
+  margin:10px 0;font-family:'Courier New','Menlo',monospace;
+  font-size:13px;line-height:1.85;color:var(--text);white-space:pre-line;}
+.f-tip{font-size:14px;line-height:1.5;color:var(--text2);}
+
+/* ── UŽRAŠAI TAB ── */
+.uzrasai-header{background:linear-gradient(135deg,var(--rose),var(--lav));
+  border-radius:18px;padding:20px;color:#fff;margin-bottom:16px;
+  box-shadow:0 4px 20px rgba(200,87,138,.25);}
+.uzrasai-header h2{font-size:22px;font-weight:700;margin-bottom:4px;}
+.uzrasai-header p{font-size:14px;opacity:.85;}
+.new-note-card{background:var(--card);border-radius:16px;padding:14px 16px;
+  margin-bottom:16px;box-shadow:0 2px 14px rgba(200,87,138,.07),0 0 0 1px var(--sep);}
+.new-note-ta{width:100%;min-height:90px;background:var(--g6);
+  border:1.5px solid var(--g5);border-radius:12px;
+  padding:11px 13px;font-size:15px;color:var(--text);font-family:inherit;
+  resize:none;outline:none;line-height:1.5;margin-bottom:10px;}
+.new-note-ta:focus{border-color:rgba(200,87,138,.3);}
+.new-note-ta::placeholder{color:var(--text2);}
+.save-note-btn{background:linear-gradient(135deg,var(--rose),var(--lav));
+  color:#fff;border:none;border-radius:12px;padding:11px 22px;
+  font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;
+  box-shadow:0 3px 12px rgba(200,87,138,.30);}
+.save-note-btn:active{opacity:.85;transform:scale(.98);}
+
+.note-card{background:var(--card);border-radius:16px;padding:14px 16px;
+  margin-bottom:10px;position:relative;
+  box-shadow:0 2px 14px rgba(200,87,138,.07),0 0 0 1px var(--sep);}
+.note-date{font-size:12px;color:var(--text2);margin-bottom:8px;font-weight:500;}
+.note-text{font-size:15px;line-height:1.55;color:var(--text);white-space:pre-wrap;word-break:break-word;}
+.note-edit-ta{width:100%;min-height:80px;background:var(--g6);
+  border:1.5px solid rgba(200,87,138,.25);border-radius:10px;
+  padding:9px 12px;font-size:15px;color:var(--text);font-family:inherit;
+  resize:none;outline:none;line-height:1.5;}
+.note-actions{display:flex;gap:8px;margin-top:10px;}
+.note-act-btn{flex:1;background:rgba(200,87,138,.07);border:none;border-radius:10px;
+  padding:8px;font-size:13px;color:var(--rose);font-weight:500;
+  font-family:inherit;cursor:pointer;}
+.note-act-btn.del{color:#c04060;background:rgba(192,64,96,.07);}
+.note-act-btn:active{opacity:.6;}
+.notes-empty{text-align:center;padding:48px 24px;color:var(--text2);}
+.notes-empty-ico{font-size:52px;margin-bottom:12px;}
+.notes-empty-h{font-size:17px;font-weight:600;margin-bottom:6px;color:var(--text);}
+
+/* ── PROGRESS TAB ── */
+.moti-card{background:linear-gradient(135deg,var(--rose),var(--lav));
+  border-radius:18px;padding:22px 20px;color:#fff;margin-bottom:20px;text-align:center;
+  box-shadow:0 6px 24px rgba(200,87,138,.28);}
+.moti-ico{font-size:44px;margin-bottom:8px;}
+.moti-title{font-size:18px;font-weight:700;margin-bottom:4px;}
+.moti-sub{font-size:14px;opacity:.85;line-height:1.4;}
+.ring-wrap{display:flex;justify-content:center;margin:4px 0 20px;}
+.ring-rel{position:relative;width:160px;height:160px;}
+.ring-svg{transform:rotate(-90deg);}
+.r-bg{fill:none;stroke:var(--g5);stroke-width:13;}
+.r-fg{fill:none;stroke:url(#rg);stroke-width:13;stroke-linecap:round;
+  transition:stroke-dashoffset .6s ease;}
+.ring-inner{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+.ring-pct{font-size:38px;font-weight:800;line-height:1;letter-spacing:-1px;
+  background:linear-gradient(135deg,var(--rose),var(--lav));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.ring-lbl{font-size:13px;color:var(--text2);margin-top:3px;}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
+.stat-c{background:var(--card);border-radius:16px;padding:14px 10px;text-align:center;
+  box-shadow:0 2px 14px rgba(200,87,138,.07),0 0 0 1px var(--sep);}
+.stat-ico{font-size:22px;margin-bottom:5px;}
+.stat-n{font-size:26px;font-weight:800;line-height:1;}
+.stat-l{font-size:11px;color:var(--text2);margin-top:3px;font-weight:500;}
+.stat-c.g .stat-n{color:var(--ok);}
+.stat-c.o .stat-n{color:var(--peach);}
+.stat-c.gr .stat-n{color:var(--unk-c);}
+.sec-title{font-size:20px;font-weight:700;margin-bottom:10px;}
+.cplist{background:var(--card);border-radius:16px;overflow:hidden;
+  box-shadow:0 2px 14px rgba(200,87,138,.07),0 0 0 1px var(--sep);}
+.cp-item{padding:12px 16px;border-bottom:1px solid var(--g5);}
+.cp-item:last-child{border-bottom:none;}
+.cp-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;}
+.cp-name{font-size:15px;font-weight:500;}
+.cp-nums{font-size:13px;color:var(--text2);font-weight:500;}
+.bar{height:6px;background:var(--g5);border-radius:3px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:3px;
+  background:linear-gradient(90deg,var(--rose),var(--lav));
+  transition:width .4s ease;}
+.empty{text-align:center;padding:56px 24px;color:var(--text2);}
+.empty-ico{font-size:52px;margin-bottom:12px;}
+.empty-h{font-size:17px;font-weight:600;margin-bottom:6px;color:var(--text);}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="nav" id="nav">
+  <div class="nav-title" id="navTitle">📚 Temos</div>
+  <div class="nav-sub" id="navSub">VBE I dalies perlaikymas 2026</div>
+</div>
+
+<!-- TEMOS -->
+<div class="pane on" id="pane-temos">
+  <div class="spacer"></div>
+  <div class="inner">
+    <div class="exam-badge">📝 I dalis: Skaičiai · Aibės · Lygtys · Nelygybės · Funkcijos · Trigonometrija · Progresijos · Vektoriai</div>
+    <div class="search-wrap">
+      <span class="search-ico">🔍</span>
+      <input class="search-in" type="text" placeholder="Ieškoti temų…" id="srch" oninput="doSearch()">
+    </div>
+    <div class="chips">
+      <button class="chip on" onclick="setF('all',this)">Visos</button>
+      <button class="chip" onclick="setF('unk',this)">❓ Nežinau</button>
+      <button class="chip" onclick="setF('lrn',this)">📖 Mokaus</button>
+      <button class="chip" onclick="setF('ok',this)">✅ Moku</button>
+    </div>
+    <div id="temos-list"></div>
+  </div>
+</div>
+
+<!-- SUPRASK -->
+<div class="pane" id="pane-suprask">
+  <div class="spacer"></div>
+  <div class="inner" id="suprask-list"></div>
+</div>
+
+<!-- FORMULĖS -->
+<div class="pane" id="pane-formules">
+  <div class="spacer"></div>
+  <div class="inner" id="formules-list"></div>
+</div>
+
+<!-- UŽRAŠAI -->
+<div class="pane" id="pane-uzrasai">
+  <div class="spacer"></div>
+  <div class="inner">
+    <div class="uzrasai-header">
+      <div style="font-size:32px;margin-bottom:6px">📓</div>
+      <h2>Mano užrašai</h2>
+      <p>Rašyk ką moki, ko ne, pastabas sau</p>
+    </div>
+    <div class="new-note-card">
+      <textarea class="new-note-ta" id="new-note-ta"
+        placeholder="Pvz: Šiandien pasikartojai logaritmus — atsimink kad argumentas visada > 0. Trigonometrinės lygtys dar sunkios…"></textarea>
+      <button class="save-note-btn" onclick="addNote()">✨ Išsaugoti užrašą</button>
+    </div>
+    <div id="notes-list"></div>
+  </div>
+</div>
+
+<!-- PAŽANGA -->
+<div class="pane" id="pane-pazanga">
+  <div class="spacer"></div>
+  <div class="inner" id="pazanga-cnt"></div>
+</div>
+
+<div class="tabs">
+  <div class="tab on" onclick="gotoTab('temos',this)">
+    <span class="tab-ico">📚</span><span class="tab-lbl">Temos</span>
+  </div>
+  <div class="tab" onclick="gotoTab('suprask',this)">
+    <span class="tab-ico">💡</span><span class="tab-lbl">Suprask</span>
+  </div>
+  <div class="tab" onclick="gotoTab('formules',this)">
+    <span class="tab-ico">🧮</span><span class="tab-lbl">Formulės</span>
+  </div>
+  <div class="tab" onclick="gotoTab('uzrasai',this)">
+    <span class="tab-ico">📓</span><span class="tab-lbl">Užrašai</span>
+  </div>
+  <div class="tab" onclick="gotoTab('pazanga',this)">
+    <span class="tab-ico">📊</span><span class="tab-lbl">Pažanga</span>
+  </div>
+</div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+//  TOPICS DATA
+// ══════════════════════════════════════
+const CATS=[
+  {id:'sk',ico:'🔢',bg:'#FDE8F2',ic:'#C8578A',name:'Skaičiai ir skaičiavimai',topics:[
+    {id:'sk1',n:'Natūralieji, sveikieji, racionalieji, iracionalieji skaičiai'},
+    {id:'sk2',n:'Laipsniai — savybės (daugyba, dalyba, laipsnio laipsnis)'},
+    {id:'sk3',n:'Neigiami ir trupmeniniai laipsniai'},
+    {id:'sk4',n:'Šaknys ir jų savybės'},
+    {id:'sk5',n:'Logaritmai — sąvoka ir savybės'},
+    {id:'sk6',n:'Logaritminių išraiškų pertvarkymas'},
+    {id:'sk7',n:'Absoliučioji reikšmė (modulis)'},
+    {id:'sk8',n:'Procentai ir proporcijos'},
+  ]},
+  {id:'ai',ico:'⭕',bg:'#FDE0EE',ic:'#C84878',name:'Aibės',topics:[
+    {id:'ai1',n:'Aibės sąvoka, elementai, tuščia aibė ∅'},
+    {id:'ai2',n:'Sąjunga (∪) — visi elementai'},
+    {id:'ai3',n:'Sankirta (∩) — bendrieji elementai'},
+    {id:'ai4',n:'Skirtumas ir komplementas'},
+    {id:'ai5',n:'Skaičių aibės: N ⊂ Z ⊂ Q ⊂ R'},
+    {id:'ai6',n:'Intervalai — žymėjimas ir operacijos'},
+  ]},
+  {id:'ly',ico:'⚖️',bg:'#FEF0E0',ic:'#C87830',name:'Lygtys',topics:[
+    {id:'ly1',n:'Tiesinė lygtis (ax + b = 0)'},
+    {id:'ly2',n:'Kvadratinė lygtis — diskriminantas D'},
+    {id:'ly3',n:'Vijeto formulės (šaknų suma ir sandauga)'},
+    {id:'ly4',n:'Modulio lygtis |f(x)| = a'},
+    {id:'ly5',n:'Trupmeninė lygtis — leistinos x reikšmės'},
+    {id:'ly6',n:'Rodiklinė lygtis (aˣ = b)'},
+    {id:'ly7',n:'Logaritminė lygtis'},
+    {id:'ly8',n:'Trigonometrinė lygtis'},
+    {id:'ly9',n:'Lygčių sistema — pakeitimo ir sudėties metodai'},
+  ]},
+  {id:'ne',ico:'📏',bg:'#E8F8F0',ic:'#388A68',name:'Nelygybės',topics:[
+    {id:'ne1',n:'Tiesinė nelygybė'},
+    {id:'ne2',n:'Dauginimas iš neigiamo — ženklo keitimas'},
+    {id:'ne3',n:'Kvadratinė nelygybė — parabolės metodas'},
+    {id:'ne4',n:'Modulio nelygybė |x| < a ir |x| > a'},
+    {id:'ne5',n:'Rodiklinė nelygybė'},
+    {id:'ne6',n:'Logaritminė nelygybė'},
+    {id:'ne7',n:'Trigonometrinė nelygybė'},
+    {id:'ne8',n:'Dviguba nelygybė — sprendinių aibė intervalais'},
+  ]},
+  {id:'fn',ico:'📈',bg:'#EAE8FC',ic:'#5050C0',name:'Funkcijos',topics:[
+    {id:'fn1',n:'Funkcijos sąvoka — sritis ir reikšmių aibė'},
+    {id:'fn2',n:'Tiesinė funkcija (y = kx + b)'},
+    {id:'fn3',n:'Kvadratinė funkcija — viršūnė, ašis, šaknys'},
+    {id:'fn4',n:'Eksponentinė funkcija (y = aˣ)'},
+    {id:'fn5',n:'Logaritminė funkcija (y = logₐx)'},
+    {id:'fn6',n:'Trigonometrinės funkcijos — grafikas, periodas'},
+    {id:'fn7',n:'Funkcijos lyginumas ir nelyginumas'},
+    {id:'fn8',n:'Monotoniškumas — augimas ir mažėjimas'},
+    {id:'fn9',n:'Išvestinė — skaičiavimo taisyklės'},
+    {id:'fn10',n:'Ekstremumai: f\'(x) = 0, ženklo lentelė'},
+  ]},
+  {id:'tr',ico:'📐',bg:'#FCE8F8',ic:'#A840A0',name:'Trigonometrija',topics:[
+    {id:'tr1',n:'sin, cos, tan stačiajame trikampyje (SOH-CAH-TOA)'},
+    {id:'tr2',n:'Pagrindinės reikšmės: 0°, 30°, 45°, 60°, 90°'},
+    {id:'tr3',n:'Radianai ir laipsniai — 180° = π'},
+    {id:'tr4',n:'Vienetinis apskritimas — kvadrantų ženklai'},
+    {id:'tr5',n:'Pagrindinė tapatybė: sin²α + cos²α = 1'},
+    {id:'tr6',n:'Simetrinių kampų formulės'},
+    {id:'tr7',n:'Sinusų teorema'},
+    {id:'tr8',n:'Kosinusų teorema'},
+    {id:'tr9',n:'Trikampio plotas su sinusu'},
+  ]},
+  {id:'pr',ico:'🔁',bg:'#E8F4FC',ic:'#2080B0',name:'Progresijos',topics:[
+    {id:'pr1',n:'Aritmetinė progresija — atpažinimas (d = const)'},
+    {id:'pr2',n:'Aritmetinė — n-asis narys: aₙ = a₁ + (n−1)d'},
+    {id:'pr3',n:'Aritmetinė — narių suma: Sₙ = n(a₁+aₙ)/2'},
+    {id:'pr4',n:'Geometrinė progresija — atpažinimas (q = const)'},
+    {id:'pr5',n:'Geometrinė — n-asis narys: bₙ = b₁·qⁿ⁻¹'},
+    {id:'pr6',n:'Geometrinė — narių suma'},
+  ]},
+  {id:'ve',ico:'➡️',bg:'#F0FCE8',ic:'#508040',name:'Vektoriai',topics:[
+    {id:'ve1',n:'Vektoriaus sąvoka — kryptis ir ilgis'},
+    {id:'ve2',n:'Koordinatės: AB⃗ = (x₂−x₁; y₂−y₁)'},
+    {id:'ve3',n:'Vektoriaus ilgis: |a⃗| = √(a₁²+a₂²)'},
+    {id:'ve4',n:'Vektorių suma ir skirtumas'},
+    {id:'ve5',n:'Kolinearūs vektoriai (a⃗ = k·b⃗)'},
+    {id:'ve6',n:'Skaliarinė sandauga: a⃗·b⃗ = a₁b₁ + a₂b₂'},
+    {id:'ve7',n:'Kampas tarp vektorių'},
+    {id:'ve8',n:'Statmenumas: a⃗·b⃗ = 0'},
+  ]},
+];
+
+// ══════════════════════════════════════
+//  SUPRASK DATA
+// ══════════════════════════════════════
+const EXPLAIN=[
+  {id:'esk',ico:'🔢',bg:'#FDE8F2',ic:'#C8578A',name:'Skaičiai ir skaičiavimai',items:[
+    {ico:'xⁿ',c:'#C8578A',title:'Laipsniai',
+     kas:'Laipsnis — trumpas dauginimo užrašas.\n2³ = 2×2×2 = 8\nBazė = 2, rodiklis = 3.',
+     pvz:'2³ = 8\n5² = 25\n2⁻² = 1/4   ← neigiamas = trupmenа\n8^(1/3) = ³√8 = 2   ← trupmeninis = šaknis',
+     kada:'Kai reikia supaprastinti išraiškas su laipsniais. Dažnai egzamine reikia sujungti laipsnius.',
+     klaida:'(−3)² = 9 ✓\n−3² = −9 ✓ (skiriasi!)\nBe skliaustų minusas nepriklauso laipsniui.'},
+    {ico:'log',c:'#5856D6',title:'Logaritmai',
+     kas:'Logaritmas atsako: "2 iki koto laipsnio = 8?"\nlog₂8 = 3, nes 2³ = 8\n\nlogₐb = c  ⟺  aᶜ = b',
+     pvz:'log₂8 = 3      nes 2³ = 8\nlog₁₀1000 = 3  nes 10³ = 1000\nln(e²) = 2    nes e² = e²\nlog₃1 = 0     nes 3⁰ = 1',
+     kada:'Kai nežinomasis yra rodiklyje: 2ˣ = 32 → x = log₂32 = 5.',
+     klaida:'log(x) apibrėžtas TIK kai x > 0!\nEgzamine po sprendimo PATIKRINK ar argumentas > 0.'},
+    {ico:'| |',c:'#E8906A',title:'Absoliučioji reikšmė',
+     kas:'Atstumas nuo nulio. Visada ≥ 0.\n|5| = 5,  |−5| = 5,  |0| = 0\n\nModulis "nuima" minusą.',
+     pvz:'|3 − 7| = |−4| = 4\n|x| = 5  →  x = 5 arba x = −5\n|2x − 1| = 3  →  du atvejai',
+     kada:'Kai matai | | ženklus lygtyje ar nelygybėje.',
+     klaida:'|x| < 3  ← x viduje:  −3 < x < 3\n|x| > 3  ← x išorėje: x < −3 arba x > 3\nSu > rašai ARBA, ne IR!'},
+  ]},
+  {id:'eai',ico:'⭕',bg:'#FDE0EE',ic:'#C84878',name:'Aibės',items:[
+    {ico:'∪∩',c:'#C84878',title:'Aibių operacijos',
+     kas:'Aibė — objektų rinkinys.\n\nSąjunga (∪): visi elementai iš abiejų.\nSankirta (∩): tik bendrieji.\nSkirtumas (A∖B): A be B elementų.',
+     pvz:'A = {1,2,3,4},  B = {3,4,5,6}\nA ∪ B = {1,2,3,4,5,6}\nA ∩ B = {3,4}\nA ∖ B = {1,2}',
+     kada:'Kai reikia rasti bendrą arba išskirti skirtingą dalį.',
+     klaida:'Aibėje elementas nesikartoja: {1,2,2,3} = {1,2,3}\nTvarka nesvarbi: {1,2,3} = {3,1,2}'},
+    {ico:'ℝ',c:'#9880C0',title:'Skaičių aibės ir intervalai',
+     kas:'N ⊂ Z ⊂ Q ⊂ R\n\nN: 1,2,3,…\nZ: …,−2,−1,0,1,2,…\nQ: trupmenоs (1/2, 0.75)\nI: iracionalieji (√2, π)\nR: visi realieji',
+     pvz:'(a, b) — atv.: a < x < b\n[a, b] — užd.: a ≤ x ≤ b\n[2, 5) — 2 ≤ x < 5\n(−∞, 3] — visi x ≤ 3',
+     kada:'Nurodant sprendinių aibę nelygybėse.',
+     klaida:'( ) — taškas NEĮEINA\n[ ] — ĮEINA\n∞ visada su ( ), ne [ ]'},
+  ]},
+  {id:'ely',ico:'⚖️',bg:'#FEF0E0',ic:'#C87830',name:'Lygtys',items:[
+    {ico:'D',c:'#C87830',title:'Kvadratinė lygtis',
+     kas:'ax² + bx + c = 0\n\n1. D = b² − 4ac\n2. x = (−b ± √D) / 2a\n\nD > 0: dvi šaknys\nD = 0: viena\nD < 0: nėra',
+     pvz:'x² − 5x + 6 = 0\nD = 25−24 = 1\nx = (5±1)/2 → x₁=3, x₂=2',
+     kada:'Bet kokia lygtis su x². Pirmiausia perkelk viską į vieną pusę.',
+     klaida:'x² = 9 turi DVI šaknis: x=3 ir x=−3!\nJei klausia "šaknų" — rašyk abi.'},
+    {ico:'|x|',c:'#E8906A',title:'Modulio lygtis',
+     kas:'|f(x)| = a → du atvejai:\n\n1) f(x) = a\n2) f(x) = −a\n\nBūtinai PATIKRINK!',
+     pvz:'|2x − 1| = 5\n1) 2x−1 = 5  →  x = 3  ✓\n2) 2x−1 = −5 →  x = −2 ✓',
+     kada:'Kai lygtyje yra | | ženklai.',
+     klaida:'|x| = −3 neturi sprendinių!\nModulis negali būti neigiamas.'},
+    {ico:'aˣ',c:'#5BAB8A',title:'Rodiklinė lygtis',
+     kas:'Nežinomasis yra rodiklyje.\n\nMetodas 1: tas pats pagrindas:\n2ˣ = 8 = 2³ → x = 3\n\nMetodas 2: logaritmavimas:\n3ˣ = 20 → x = log₃20',
+     pvz:'4ˣ = 64 → 4ˣ = 4³ → x = 3\n9ˣ = 27 → (3²)ˣ = 3³ → x = 3/2',
+     kada:'Kai skaičius yra pakeltas nežinomuoju laipsniu.',
+     klaida:'(1/2)ˣ = 8 → 2⁻ˣ = 2³ → x = −3\nNeigiamas pagrindas apverčia rodiklį!'},
+  ]},
+  {id:'ene',ico:'📏',bg:'#E8F8F0',ic:'#388A68',name:'Nelygybės',items:[
+    {ico:'< >',c:'#388A68',title:'Pagrindinis principas',
+     kas:'Kaip lygtis, bet:\n\n⚠️ Dauginant/dalinant iš NEIGIAMO skaičiaus — ženklas keičiasi:\n< tampa >\n> tampa <',
+     pvz:'2x > 6     → x > 3 ✓\n−2x > 6    → x < −3 ✓ (ženklas!)\n3−x > 1    → x < 2 ✓',
+     kada:'Visose nelygybėse. Ypač kai x yra su minusu.',
+     klaida:'Atimant ženklas NESIKEIČIA.\nTik dauginant/dalinant iš neigiamo!'},
+    {ico:'x²',c:'#9880C0',title:'Kvadratinė nelygybė',
+     kas:'1. Rask šaknis (= 0)\n2. Parabolė: a>0 ∪, a<0 ∩\n3. Žiūrėk virš/žemiau x ašies',
+     pvz:'x² − 5x + 6 < 0\nŠaknys: x=2, x=3\nParabolė ∪, žemiau TARP šaknų\nAtsakymas: x ∈ (2, 3)',
+     kada:'Bet kokia nelygybė su x².',
+     klaida:'D < 0, a > 0: parabolė VISADA virš x ašies\n→ ax²+bx+c > 0 visoms x'},
+  ]},
+  {id:'efn',ico:'📈',bg:'#EAE8FC',ic:'#5050C0',name:'Funkcijos',items:[
+    {ico:'f(x)',c:'#5050C0',title:'Kas yra funkcija?',
+     kas:'Taisyklė: kiekvienam x — vienas y.\n\nSritis — kokie x galimi.\nReikšmių aibė — kokie y gaunami.',
+     pvz:'f(x) = x² − 4\nf(3) = 9−4 = 5\nf(−2) = 4−4 = 0',
+     kada:'Visur. Funkcija — pagrindinis matematikos objektas.',
+     klaida:'Vienas x negali duoti dviejų y!\nApskritimas x²+y²=r² nėra funkcija.'},
+    {ico:'x²',c:'#E8906A',title:'Kvadratinė funkcija',
+     kas:'y = ax² + bx + c\n\na > 0: ∪ (minimum)\na < 0: ∩ (maximum)\n\nViršūnė: x₀ = −b/(2a)',
+     pvz:'y = x² − 4x + 3\na=1 → minimum\nx₀ = 4/2 = 2\ny₀ = 4−8+3 = −1\nViršūnė: (2, −1)',
+     kada:'Viršūnės formulė labai dažna egzamine.',
+     klaida:'a yra koef. prie x², ne prie x!\ny=3+2x−x²: čia a=−1, ne 3.'},
+    {ico:"f'",c:'#5BAB8A',title:'Išvestinė ir ekstremumai',
+     kas:"f'(x) > 0: funkcija DIDĖJA\nf'(x) < 0: MAŽĖJA\nf'(x) = 0: galimas EKSTREMUMAS",
+     pvz:"f(x) = x³−3x\nf'(x) = 3x²−3 = 0\nx = ±1 ← ekstremumai",
+     kada:"Rasti funkcionalo max/min.",
+     klaida:"f'(x)=0 ne visada ekstremumas!\nPatikrink ženklo pokytį aplink tašką."},
+  ]},
+  {id:'etr',ico:'📐',bg:'#FCE8F8',ic:'#A840A0',name:'Trigonometrija',items:[
+    {ico:'sin',c:'#A840A0',title:'sin, cos, tan pagrindai',
+     kas:'Stačiajame trikampyje:\n\nsin α = priešingasis / įžambinė\ncos α = gretimasis / įžambinė\ntan α = priešingasis / gretimasis\n\nAtmintinė: SOH-CAH-TOA',
+     pvz:'Įžambinė=5, priešingasis=3\nsin α = 3/5 = 0.6\ncos α = 4/5 = 0.8',
+     kada:'Bet kokiame trikampyje per teoremas.',
+     klaida:'sin ir cos reikšmės nuo −1 iki 1.\nJei gauni sin α = 1.5 — klaida!'},
+    {ico:'30°',c:'#C8578A',title:'Pagrindinės reikšmės',
+     kas:'Mintinai:\n     0°  30°  45°   60°  90°\nsin  0   1/2  √2/2  √3/2  1\ncos  1  √3/2  √2/2  1/2   0',
+     pvz:'sin 30° = 0.5\ncos 60° = 0.5\ntan 45° = 1\nsin 45° = cos 45° = √2/2',
+     kada:'Sprendžiant trig. lygtis be kalkuliatoriaus.',
+     klaida:'sin 30°=1/2, bet sin 60°=√3/2 (ne 1/3)!\nSinuso eilė: 0, 1/2, √2/2, √3/2, 1 — auga.'},
+    {ico:'π',c:'#9880C0',title:'Radianai ir laipsniai',
+     kas:'180° = π radianų\n\n×(π/180): laipsniai→radianai\n×(180/π): radianai→laipsniai',
+     pvz:'90° = π/2\n60° = π/3\n45° = π/4\n30° = π/6\n360° = 2π',
+     kada:'Trig. lygčių sprendiniai dažnai radianais.',
+     klaida:'Kalkuliatorius: patikrink ar DEG ar RAD režimas!\nsin(30°)=0.5 (DEG), sin(30)≈−0.99 (RAD)'},
+  ]},
+  {id:'epr',ico:'🔁',bg:'#E8F4FC',ic:'#2080B0',name:'Progresijos',items:[
+    {ico:'...',c:'#2080B0',title:'Kaip atpažinti',
+     kas:'Aritmetinė: skirtumas PASTOVUS (d)\n3, 7, 11, 15 → d = 4 ✓\n\nGeometrinė: santykis PASTOVUS (q)\n2, 6, 18, 54 → q = 3 ✓',
+     pvz:'1, 4, 7, 10 → aritmetinė (d=3)\n1, 2, 4, 8  → geometrinė (q=2)',
+     kada:'Tekstiniuose uždaviniuose apie augimą.',
+     klaida:'Santykis, ne skirtumas! 2,6,18: skirtumas 4,12 (skirtingas) — NE aritmetinė.'},
+  ]},
+  {id:'eve',ico:'➡️',bg:'#F0FCE8',ic:'#508040',name:'Vektoriai',items:[
+    {ico:'→',c:'#508040',title:'Vektorius ir koordinatės',
+     kas:'Vektorius = rodyklė su kryptimi ir ilgiu.\n\nAB⃗ = (x_B−x_A; y_B−y_A)\n|AB⃗| = √((Δx)²+(Δy)²)',
+     pvz:'A=(1,2), B=(4,6)\nAB⃗ = (3; 4)\n|AB⃗| = √(9+16) = 5\n\nBA⃗ = (−3;−4) ← priešingas!',
+     kada:'Rasti koordinates, ilgį, operacijas.',
+     klaida:'AB⃗ ≠ BA⃗! AB⃗ = −BA⃗ (priešinga kryptis).'},
+    {ico:'·',c:'#C8578A',title:'Skaliarinė sandauga',
+     kas:'a⃗·b⃗ = a₁b₁ + a₂b₂\na⃗·b⃗ = |a⃗|·|b⃗|·cos φ\n\ncos φ = (a⃗·b⃗)/(|a⃗|·|b⃗|)',
+     pvz:'a⃗=(3,4), b⃗=(1,2)\na⃗·b⃗ = 3+8 = 11\n\nStatmeni: a⃗·b⃗ = 0',
+     kada:'Rasti kampą tarp vektorių.',
+     klaida:'a⃗·b⃗ = 0  →  vektoriai STATMENI (90°)!\nNe lygiagretūs — STATMENI!'},
+  ]},
+];
+
+// ══════════════════════════════════════
+//  FORMULĖS DATA
+// ══════════════════════════════════════
+const FDATA=[
+  {ico:'🔢',cat:'Skaičiai — laipsniai ir logaritmai',items:[
+    {n:'Laipsnių savybės',
+     f:'aᵐ · aⁿ = aᵐ⁺ⁿ\naᵐ ÷ aⁿ = aᵐ⁻ⁿ\n(aᵐ)ⁿ = aᵐ·ⁿ\n(ab)ⁿ = aⁿbⁿ\na⁰ = 1\na⁻ⁿ = 1/aⁿ\na^(p/q) = ᵍ√(aᵖ)',
+     t:'Dauginant — sudedam, dalinant — atimam.'},
+    {n:'Logaritmų savybės',
+     f:'logₐ(xy) = logₐx + logₐy\nlogₐ(x/y) = logₐx − logₐy\nlogₐ(xⁿ) = n·logₐx\nlogₐa = 1,   logₐ1 = 0\nlogₐx = logx/loga  (pagrindo keitimas)',
+     t:'Argumentas > 0 visada! Sandauga → suma. Laipsnis → daugyba.'},
+    {n:'Absoliučioji reikšmė',
+     f:'|a| = a jei a ≥ 0,  |a| = −a jei a < 0\n√(a²) = |a|\n|a·b| = |a|·|b|',
+     t:'|a−b| = atstumas tarp a ir b.'},
+  ]},
+  {ico:'⭕',cat:'Aibės',items:[
+    {n:'Operacijos ir intervalai',
+     f:'Sąjunga:    A ∪ B\nSankirta:   A ∩ B\nSkirtumas:  A \\ B\nN ⊂ Z ⊂ Q ⊂ R\n\n(a,b): a<x<b   [a,b]: a≤x≤b\n[a,b): a≤x<b   (a,+∞): x>a',
+     t:'( ) — neįeina, [ ] — įeina. ∞ visada ( ).'},
+  ]},
+  {ico:'⚖️',cat:'Lygtys',items:[
+    {n:'Kvadratinė lygtis',
+     f:'ax² + bx + c = 0\n\nD = b² − 4ac\nx = (−b ± √D) / 2a\n\nVijetas:\nx₁+x₂ = −b/a\nx₁·x₂ = c/a',
+     t:'D>0: dvi šaknys. D=0: viena. D<0: nėra.'},
+    {n:'Kvadratinės funkcijos viršūnė',
+     f:'y = ax² + bx + c\nx₀ = −b/(2a)\ny₀ = f(x₀)\n\na>0: minimum ∪\na<0: maximum ∩',
+     t:'Labai dažna egzamine — žinok mintinai.'},
+    {n:'Trigonometrinės lygčių formulės',
+     f:'sin x = a:\n  x = arcsin a + 2πn  arba\n  x = π − arcsin a + 2πn\n\ncos x = a:\n  x = ±arccos a + 2πn\n\ntan x = a:\n  x = arctan a + πn,  n ∈ ℤ',
+     t:'arcsin(1/2)=π/6, arccos(1/2)=π/3.'},
+  ]},
+  {ico:'📐',cat:'Trigonometrija',items:[
+    {n:'Pagrindinės kampų reikšmės',
+     f:'      0°    30°    45°    60°   90°\nsin   0     1/2   √2/2  √3/2   1\ncos   1    √3/2   √2/2   1/2   0\ntan   0    1/√3    1      √3    —',
+     t:'Mintinai! Sinuso eilė auga nuo 0 iki 1.'},
+    {n:'Pagrindinė tapatybė ir išvestos',
+     f:'sin²α + cos²α = 1\ntan α = sinα/cosα\n\nsin(π−α) = sinα\ncos(π−α) = −cosα\nsin(−α) = −sinα\ncos(−α) = cosα',
+     t:'Pagrindinė teisinga VISADA. Randa sin per cos.'},
+    {n:'Sinusų ir kosinusų teorema, plotas',
+     f:'a/sinA = b/sinB = c/sinC = 2R\n\na² = b²+c²−2bc·cosA\n\nS = ½·a·b·sinC',
+     t:'Kosinusų, kai A=90°, tampa Pitagoro teorema.'},
+  ]},
+  {ico:'🔁',cat:'Progresijos',items:[
+    {n:'Aritmetinė progresija',
+     f:'aₙ = a₁ + (n−1)·d\nSₙ = n·(a₁+aₙ)/2',
+     t:'d — pastovus skirtumas. Nariai auga lygiais žingsniais.'},
+    {n:'Geometrinė progresija',
+     f:'bₙ = b₁·qⁿ⁻¹\nSₙ = b₁·(qⁿ−1)/(q−1)',
+     t:'q — pastovus santykis. q>1 auga, 0<q<1 mažėja.'},
+  ]},
+  {ico:'➡️',cat:'Vektoriai',items:[
+    {n:'Koordinatės, ilgis, operacijos',
+     f:'AB⃗ = (x_B−x_A; y_B−y_A)\n|AB⃗| = √((Δx)²+(Δy)²)\n\na⃗+b⃗ = (a₁+b₁; a₂+b₂)\nk·a⃗ = (ka₁; ka₂)',
+     t:'Vektoriaus ilgis — Pitagoro teorema.'},
+    {n:'Skaliarinė sandauga ir kampas',
+     f:'a⃗·b⃗ = a₁b₁ + a₂b₂\na⃗·b⃗ = |a⃗|·|b⃗|·cosφ\n\ncosφ = (a⃗·b⃗)/(|a⃗|·|b⃗|)\nStatmeni ↔ a⃗·b⃗ = 0',
+     t:'Sandauga = 0 → statmeni. Labai dažna egzamine!'},
+  ]},
+  {ico:'📈',cat:'Išvestinė',items:[
+    {n:'Pagrindinės ir taisyklės',
+     f:"(c)'=0  (xⁿ)'=nxⁿ⁻¹  (√x)'=1/(2√x)\n(eˣ)'=eˣ  (lnx)'=1/x\n(sinx)'=cosx  (cosx)'=−sinx\n\n(uv)'=u'v+uv'\n(u/v)'=(u'v−uv')/v²",
+     t:"f'(x)=0: ekstremumo kandidatas."},
+  ]},
+];
+
+// ══════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════
+let S={}, CT={}, notes=[];
+
+function load(){
+  try{ S=JSON.parse(localStorage.getItem('vbe_s')||'{}'); }catch(e){S={};}
+  try{ CT=JSON.parse(localStorage.getItem('vbe_ct')||'{}'); }catch(e){CT={};}
+  try{ notes=JSON.parse(localStorage.getItem('vbe_n')||'[]'); }catch(e){notes=[];}
+}
+function save(){
+  localStorage.setItem('vbe_s',JSON.stringify(S));
+  localStorage.setItem('vbe_ct',JSON.stringify(CT));
+  localStorage.setItem('vbe_n',JSON.stringify(notes));
+}
+function ts(id){return S[id]||{st:'unk',note:'',free:''};}
+function setSt(id,st){if(!S[id])S[id]={st:'unk',note:'',free:''};S[id].st=st;save();}
+function setNote(id,v){if(!S[id])S[id]={st:'unk',note:'',free:''};S[id].note=v;save();}
+function setFree(id,v){if(!S[id])S[id]={st:'unk',note:'',free:''};S[id].free=v;save();}
+
+// ══════════════════════════════════════
+//  TEMOS
+// ══════════════════════════════════════
+const CY=['unk','lrn','ok'];
+const ICO={unk:'❓',lrn:'📖',ok:'✅'};
+const CLS={unk:'s-unk',lrn:'s-lrn',ok:'s-ok'};
+const LBL={unk:'Nežinau',lrn:'Mokaus',ok:'Moku'};
+let filter='all', q='';
+
+function cycleStatus(id,btn){
+  const nx=CY[(CY.indexOf(ts(id).st)+1)%CY.length];
+  setSt(id,nx);
+  btn.className='status-btn '+CLS[nx];
+  btn.textContent=ICO[nx];
+  btn.style.transform='scale(1.35)';
+  setTimeout(()=>{btn.style.transform='';},140);
+}
+function toggleRow(id){const r=document.getElementById('r-'+id);if(r)r.classList.toggle('open');}
+function setF(f,el){filter=f;document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');renderTemos();}
+function doSearch(){q=document.getElementById('srch').value.toLowerCase();renderTemos();}
+function toggleCat(id){const el=document.getElementById(id);if(el)el.classList.toggle('closed');}
+
+// Custom topic functions
+function getCustomTopics(catId){return CT[catId]||[];}
+function showAddInput(catId){
+  document.getElementById('addbtn-'+catId).style.display='none';
+  document.getElementById('addinput-'+catId).classList.add('vis');
+  document.getElementById('addin-'+catId).focus();
+}
+function hideAddInput(catId){
+  document.getElementById('addbtn-'+catId).style.display='flex';
+  document.getElementById('addinput-'+catId).classList.remove('vis');
+  document.getElementById('addin-'+catId).value='';
+}
+function submitCustom(catId){
+  const inp=document.getElementById('addin-'+catId);
+  const name=inp.value.trim();
+  if(!name)return;
+  if(!CT[catId])CT[catId]=[];
+  CT[catId].push({id:'c_'+catId+'_'+Date.now(),n:name});
+  save();
+  hideAddInput(catId);
+  renderTemos();
+}
+function deleteCustom(catId,topicId){
+  CT[catId]=(CT[catId]||[]).filter(t=>t.id!==topicId);
+  delete S[topicId];
+  save();
+  renderTemos();
+}
+
+function renderTopicRow(t,isCustom,catId){
+  const s=ts(t.id).st;
+  const note=ts(t.id).note||'';
+  const free=ts(t.id).free||'';
+  return `<div class="t-row" id="r-${t.id}">
+    <div class="t-main" onclick="toggleRow('${t.id}')">
+      <div class="t-name">${t.n}${isCustom?'<span class="custom-dot"></span>':''}</div>
+      <button class="status-btn ${CLS[s]}" title="${LBL[s]}"
+        onclick="event.stopPropagation();cycleStatus('${t.id}',this)">${ICO[s]}</button>
+    </div>
+    <div class="t-notes">
+      <div class="free-status-wrap">
+        <div class="free-status-lbl">Mano žodžiais — ką moki / ko ne</div>
+        <textarea class="free-status-in" rows="2"
+          placeholder="Pvz: Laipsnius moku, bet neigiamus vis dar painioju..."
+          onchange="setFree('${t.id}',this.value)">${free}</textarea>
+      </div>
+      <textarea class="notes-ta" style="margin-top:8px"
+        placeholder="Pastabos, formulės, ką pasikaroti…"
+        onchange="setNote('${t.id}',this.value)">${note}</textarea>
+      ${isCustom?`<button class="del-topic-btn" onclick="deleteCustom('${catId}','${t.id}')">Pašalinti šią temą</button>`:''}
+    </div>
+  </div>`;
+}
+
+function renderTemos(){
+  const w=document.getElementById('temos-list');
+  let html='',any=false;
+  CATS.forEach(cat=>{
+    const allTopics=[...cat.topics,...getCustomTopics(cat.id).map(t=>({...t,_custom:true}))];
+    const vis=allTopics.filter(t=>{
+      const s=ts(t.id).st;
+      return (filter==='all'||(filter==='unk'&&s==='unk')||(filter==='lrn'&&s==='lrn')||(filter==='ok'&&s==='ok'))
+        &&(!q||t.n.toLowerCase().includes(q));
+    });
+    if(!vis.length&&filter!=='all'&&q)return;
+    any=true;
+    const done=allTopics.filter(t=>ts(t.id).st==='ok').length;
+    const total=allTopics.length;
+    html+=`<div class="cat-section" id="c-${cat.id}">
+      <div class="cat-hdr" onclick="toggleCat('c-${cat.id}')">
+        <div class="cat-ico-box" style="background:${cat.bg};color:${cat.ic}">${cat.ico}</div>
+        <div class="cat-name">${cat.name}</div>
+        <div class="cat-cnt">${done}/${total}</div>
+        <div class="cat-arrow">▼</div>
+      </div>
+      <div class="cat-list">
+        ${vis.map(t=>renderTopicRow(t,!!t._custom,cat.id)).join('')}
+        <div class="add-topic-row">
+          <div class="add-topic-btn" id="addbtn-${cat.id}" onclick="showAddInput('${cat.id}')">
+            <span style="font-size:18px;line-height:1">+</span> Pridėti savo temą
+          </div>
+          <div class="add-topic-input" id="addinput-${cat.id}">
+            <input class="add-in" id="addin-${cat.id}" type="text"
+              placeholder="Temos pavadinimas…"
+              onkeydown="if(event.key==='Enter')submitCustom('${cat.id}')">
+            <button class="add-ok" onclick="submitCustom('${cat.id}')">✓</button>
+            <button class="add-cancel" onclick="hideAddInput('${cat.id}')">✗</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  });
+  if(!any)html=`<div class="empty"><div class="empty-ico">🔍</div><div class="empty-h">Nieko nerasta</div></div>`;
+  w.innerHTML=html;
+}
+
+// ══════════════════════════════════════
+//  SUPRASK
+// ══════════════════════════════════════
+function renderSuprask(){
+  let html='';
+  EXPLAIN.forEach(cat=>{
+    html+=`<div class="exp-cat" id="ec-${cat.id}">
+      <div class="exp-cat-hdr" onclick="toggleEC('ec-${cat.id}')">
+        <div class="exp-cat-ico" style="background:${cat.bg};color:${cat.ic}">${cat.ico}</div>
+        <div class="exp-cat-name">${cat.name}</div>
+        <div class="exp-cat-arrow">▼</div>
+      </div>
+      <div class="exp-items">${cat.items.map((item,ii)=>{
+        const eid=`ec-${cat.id}-${ii}`;
+        return `<div class="exp-card" id="${eid}" onclick="toggleEI('${eid}')">
+          <div class="exp-card-hdr">
+            <div class="exp-ico" style="background:${item.c}">${item.ico}</div>
+            <div class="exp-title">${item.title}</div>
+            <div class="exp-arrow">▼</div>
+          </div>
+          <div class="exp-body">
+            <div class="exp-lbl">Kas tai?</div>
+            <div class="exp-text">${item.kas.replace(/\n/g,'<br>')}</div>
+            <div class="exp-lbl">Pavyzdžiai</div>
+            <div class="exp-box">${item.pvz}</div>
+            <div class="exp-lbl">Kada naudoti egzamine?</div>
+            <div class="exp-text">${item.kada.replace(/\n/g,'<br>')}</div>
+            <div class="exp-warn">⚠️ ${item.klaida.replace(/\n/g,'<br>')}</div>
+          </div>
+        </div>`;}).join('')}
+      </div></div>`;
+  });
+  document.getElementById('suprask-list').innerHTML=html;
+}
+function toggleEC(id){const el=document.getElementById(id);if(el)el.classList.toggle('closed');}
+function toggleEI(id){const el=document.getElementById(id);if(el)el.classList.toggle('open');}
+
+// ══════════════════════════════════════
+//  FORMULĖS
+// ══════════════════════════════════════
+function renderFormules(){
+  let id=0;
+  document.getElementById('formules-list').innerHTML=FDATA.map(cat=>`
+    <div class="f-cat">
+      <div class="f-cat-hdr"><span class="f-cat-ico">${cat.ico}</span><span class="f-cat-name">${cat.cat}</span></div>
+      <div class="f-cards">${cat.items.map(item=>{
+        const cid='fc'+(id++);
+        return `<div class="f-card" id="${cid}" onclick="toggleFC('${cid}')">
+          <div class="f-card-hdr"><div class="f-card-name">${item.n}</div><span class="f-chev">▼</span></div>
+          <div class="f-card-body">
+            <div class="f-box">${item.f}</div>
+            <div class="f-tip">💡 ${item.t}</div>
+          </div>
+        </div>`;}).join('')}
+      </div></div>`).join('');
+}
+function toggleFC(id){const el=document.getElementById(id);if(el)el.classList.toggle('open');}
+
+// ══════════════════════════════════════
+//  UŽRAŠAI
+// ══════════════════════════════════════
+function fmtDate(ts){
+  const d=new Date(ts);
+  return d.toLocaleDateString('lt-LT',{day:'numeric',month:'long'})+' · '
+    +d.toLocaleTimeString('lt-LT',{hour:'2-digit',minute:'2-digit'});
+}
+
+function addNote(){
+  const ta=document.getElementById('new-note-ta');
+  const text=ta.value.trim();
+  if(!text)return;
+  notes.unshift({id:Date.now(),text,ts:Date.now(),editing:false});
+  ta.value='';
+  save();
+  renderNotes();
+}
+
+function deleteNote(id){
+  notes=notes.filter(n=>n.id!==id);
+  save();renderNotes();
+}
+
+function startEdit(id){
+  const n=notes.find(n=>n.id===id);
+  if(n){n.editing=true;renderNotes();
+    setTimeout(()=>document.getElementById('edit-ta-'+id)?.focus(),50);}
+}
+
+function saveEdit(id){
+  const ta=document.getElementById('edit-ta-'+id);
+  const n=notes.find(n=>n.id===id);
+  if(n&&ta){n.text=ta.value;n.editing=false;save();renderNotes();}
+}
+
+function renderNotes(){
+  const w=document.getElementById('notes-list');
+  if(!notes.length){
+    w.innerHTML=`<div class="notes-empty">
+      <div class="notes-empty-ico">✨</div>
+      <div class="notes-empty-h">Čia bus tavo užrašai</div>
+      <div style="font-size:15px">Rašyk ką moki, ko ne, pastabas sau</div>
+    </div>`;return;
+  }
+  w.innerHTML=notes.map(n=>`
+    <div class="note-card">
+      <div class="note-date">${fmtDate(n.ts)}</div>
+      ${n.editing
+        ?`<textarea class="note-edit-ta" id="edit-ta-${n.id}">${n.text}</textarea>
+           <div class="note-actions">
+             <button class="note-act-btn" onclick="saveEdit(${n.id})">✓ Išsaugoti</button>
+             <button class="note-act-btn del" onclick="deleteNote(${n.id})">🗑 Ištrinti</button>
+           </div>`
+        :`<div class="note-text">${n.text.replace(/</g,'&lt;')}</div>
+           <div class="note-actions">
+             <button class="note-act-btn" onclick="startEdit(${n.id})">✏️ Redaguoti</button>
+             <button class="note-act-btn del" onclick="deleteNote(${n.id})">🗑 Ištrinti</button>
+           </div>`}
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════
+//  PAŽANGA
+// ══════════════════════════════════════
+function renderPazanga(){
+  const allTopics=CATS.flatMap(c=>[...c.topics,...getCustomTopics(c.id)]);
+  const tot=allTopics.length;
+  const ok=allTopics.filter(t=>ts(t.id).st==='ok').length;
+  const lrn=allTopics.filter(t=>ts(t.id).st==='lrn').length;
+  const unk=tot-ok-lrn,pct=tot?Math.round(ok/tot*100):0;
+  const C=2*Math.PI*60,off=C-C*pct/100;
+  let mIco,mSub;
+  if(pct===0){mIco='🌱';mSub='Pradėk pažymėti temas!';}
+  else if(pct<30){mIco='🌸';mSub='Kiekvieną dieną po kelias temas!';}
+  else if(pct<60){mIco='⭐';mSub='Jau per pusę — puiku!';}
+  else if(pct<90){mIco='🌟';mSub='Beveik pasiruošusi!';}
+  else{mIco='🏆';mSub='Sėkmės egzamine!';}
+  document.getElementById('pazanga-cnt').innerHTML=`
+    <div class="moti-card">
+      <div class="moti-ico">${mIco}</div>
+      <div class="moti-title">${pct}% temų — "Moku"</div>
+      <div class="moti-sub">${mSub}</div>
+    </div>
+    <div class="ring-wrap"><div class="ring-rel">
+      <svg class="ring-svg" width="160" height="160" viewBox="0 0 160 160">
+        <defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#C8578A"/>
+          <stop offset="100%" stop-color="#9880C0"/>
+        </linearGradient></defs>
+        <circle class="r-bg" cx="80" cy="80" r="60"/>
+        <circle class="r-fg" cx="80" cy="80" r="60"
+          stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>
+      </svg>
+      <div class="ring-inner"><div class="ring-pct">${pct}%</div><div class="ring-lbl">Paruošta</div></div>
+    </div></div>
+    <div class="stats3">
+      <div class="stat-c g"><div class="stat-ico">✅</div><div class="stat-n">${ok}</div><div class="stat-l">Moku</div></div>
+      <div class="stat-c o"><div class="stat-ico">📖</div><div class="stat-n">${lrn}</div><div class="stat-l">Mokaus</div></div>
+      <div class="stat-c gr"><div class="stat-ico">❓</div><div class="stat-n">${unk}</div><div class="stat-l">Nežinau</div></div>
+    </div>
+    <div class="sec-title">Pagal kategorijas</div>
+    <div class="cplist">${CATS.map(cat=>{
+      const all=[...cat.topics,...getCustomTopics(cat.id)];
+      const cn=all.filter(t=>ts(t.id).st==='ok').length,ct=all.length;
+      return `<div class="cp-item">
+        <div class="cp-row">
+          <div class="cp-name"><span style="background:${cat.bg};color:${cat.ic};padding:2px 7px;border-radius:8px;font-size:13px">${cat.ico} ${cat.name}</span></div>
+          <div class="cp-nums">${cn}/${ct}</div>
+        </div>
+        <div class="bar"><div class="bar-fill" style="width:${ct?Math.round(cn/ct*100):0}%"></div></div>
+      </div>`;}).join('')}
+    </div><div style="height:16px"></div>`;
+}
+
+// ══════════════════════════════════════
+//  TABS
+// ══════════════════════════════════════
+const NAV={
+  temos:   ['📚 Temos',       'VBE I dalies perlaikymas 2026'],
+  suprask: ['💡 Suprask',     'Paprasti paaiškinimai'],
+  formules:['🧮 Formulės',    'Su patarimais'],
+  uzrasai: ['📓 Mano užrašai','Rašyk ką moki ir pastabas'],
+  pazanga: ['📊 Pažanga',     'Pasiruošimo progresas'],
+};
+function gotoTab(id,el){
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('pane-'+id).classList.add('on');
+  el.classList.add('on');
+  document.getElementById('navTitle').textContent=NAV[id][0];
+  document.getElementById('navSub').textContent=NAV[id][1];
+  if(id==='pazanga')renderPazanga();
+}
+
+// ══════════════════════════════════════
+//  DEBOUNCED SEARCH
+// ══════════════════════════════════════
+let _searchTimer;
+function doSearch(){
+  clearTimeout(_searchTimer);
+  _searchTimer = setTimeout(()=>{
+    q = document.getElementById('srch').value.toLowerCase();
+    renderTemos();
+  }, 200);
+}
+
+// ══════════════════════════════════════
+//  NAV HEIGHT — dynamic for notch/island
+// ══════════════════════════════════════
+function fixNavHeight(){
+  const h = document.querySelector('.nav').getBoundingClientRect().height;
+  document.documentElement.style.setProperty('--nav-h', h + 'px');
+  document.querySelectorAll('.spacer').forEach(s => s.style.height = h + 'px');
+}
+
+// ══════════════════════════════════════
+//  SERVICE WORKER
+// ══════════════════════════════════════
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  });
+}
+
+// ══════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════
+load();
+renderTemos();
+renderSuprask();
+renderFormules();
+renderNotes();
+window.addEventListener('load', fixNavHeight);
+</script>
+</body>
+</html>
